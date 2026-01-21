@@ -1,0 +1,223 @@
+-- 🔥 Bhvg ТОПОВЫЙ BlockSpin HUB v7 | Бесконечный Speed + Fly + ESP + TP + Noclip 🔥
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+-- ПЕРЕМЕННЫЕ
+local speed = 16
+local boost = 25  -- СКОЛЬКО ДОБАВЛЯЕТСЯ КАЖДЫЙ РАЗ
+local flySpeed = 0
+local states = {Fly=false, Noclip=false, ESP=false, InfJump=false}
+
+-- ТОПОВОЕ МЕНЮ
+local sg = Instance.new("ScreenGui")
+sg.Name = "BhvgTopHub"
+sg.ResetOnSpawn = false
+sg.Parent = game.CoreGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 380, 0, 500)
+mainFrame.Position = UDim2.new(0.5, -190, 0.5, -250)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = sg
+
+local cornerMain = Instance.new("UICorner")
+cornerMain.CornerRadius = UDim.new(0, 15)
+cornerMain.Parent = mainFrame
+
+-- ТИТУЛ
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 60)
+title.BackgroundColor3 = Color3.fromRGB(255, 50, 100)
+title.Font = Enum.Font.GothamBlack
+title.Text = "🔥 BHVG ТОПОВЫЙ HUB v7 🔥"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextSize = 22
+title.Parent = mainFrame
+
+-- ЗАКРЫТЬ
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 45, 0, 45)
+closeBtn.Position = UDim2.new(1, -50, 0, 7)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 30, 30)
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = Color3.new(1,1,1)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 25
+closeBtn.Parent = title
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 10)
+closeCorner.Parent = closeBtn
+
+-- СКРОЛЛ
+local scroll = Instance.new("ScrollingFrame")
+scroll.Size = UDim2.new(1, -20, 1, -70)
+scroll.Position = UDim2.new(0, 10, 0, 65)
+scroll.BackgroundTransparency = 1
+scroll.ScrollBarThickness = 8
+scroll.Parent = mainFrame
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 10)
+layout.Parent = scroll
+
+-- ГЛАВНАЯ КНОПКА РАЗГОНА
+local speedBtn = Instance.new("TextButton")
+speedBtn.Size = UDim2.new(1, 0, 0, 80)
+speedBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 150)
+speedBtn.TextColor3 = Color3.new(1,1,1)
+speedBtn.Font = Enum.Font.GothamBlack
+speedBtn.TextSize = 28
+speedBtn.Text = "🚀 СКОРОСТЬ: 16\nЖМИ МЕНЯ БЛЯТЬ!"
+speedBtn.Parent = scroll
+local speedCorner = Instance.new("UICorner")
+speedCorner.CornerRadius = UDim.new(0, 15)
+speedCorner.Parent = speedBtn
+
+-- РАЗГОН
+speedBtn.MouseButton1Click:Connect(function()
+    speed = speed + boost
+    speedBtn.Text = "🚀 СКОРОСТЬ: "..speed.."\nЖМИ ЕЩЁ БЫСТРЕЕ!"
+    speedBtn.BackgroundColor3 = Color3.fromRGB(255, math.clamp(255-speed*0.3, 0, 255), 0)
+end)
+
+-- КНОПКИ ТОГГЛ
+local function makeToggle(text, stateKey)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 60)
+    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    btn.Text = text .. ": OFF"
+    btn.TextColor3 = Color3.new(1,1,1)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 18
+    btn.Parent = scroll
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 12)
+    btnCorner.Parent = btn
+    
+    local toggleState = false
+    btn.MouseButton1Click:Connect(function()
+        toggleState = not toggleState
+        states[stateKey] = toggleState
+        btn.Text = text .. ": " .. (toggleState and "ON ✅" or "OFF ❌")
+        btn.BackgroundColor3 = toggleState and Color3.fromRGB(0, 220, 100) or Color3.fromRGB(40, 40, 50)
+    end)
+end
+
+makeToggle("✈️ Fly (WASD+Shift)", "Fly")
+makeToggle("👻 Noclip", "Noclip")
+makeToggle("🦘 Infinite Jump", "InfJump")
+makeToggle("👁️ ESP Players", "ESP")
+
+-- TP КНОПКИ
+local function makeTP(text, cframe)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 55)
+    btn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+    btn.Text = text
+    btn.TextColor3 = Color3.new(1,1,1)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 20
+    btn.Parent = scroll
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 12)
+    btnCorner.Parent = btn
+    
+    btn.MouseButton1Click:Connect(function()
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            LocalPlayer.Character.HumanoidRootPart.CFrame = cframe
+        end
+    end)
+end
+
+makeTP("🏧 TP ATM", CFrame.new(-48, 16, -52))  -- ← РЕАЛЬНЫЕ КООРДИНАТЫ ATM
+makeTP("🏠 TP Spawn", CFrame.new(0, 50, 0))
+
+-- RESET СКОРОСТИ
+local resetBtn = Instance.new("TextButton")
+resetBtn.Size = UDim2.new(1, 0, 0, 55)
+resetBtn.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+resetBtn.Text = "🔄 RESET СКОРОСТЬ (16)"
+resetBtn.TextColor3 = Color3.new(1,1,1)
+resetBtn.Font = Enum.Font.GothamBold
+resetBtn.TextSize = 20
+resetBtn.Parent = scroll
+local resetCorner = Instance.new("UICorner")
+resetCorner.CornerRadius = UDim.new(0, 12)
+resetCorner.Parent = resetBtn
+
+resetBtn.MouseButton1Click:Connect(function()
+    speed = 16
+    speedBtn.Text = "🚀 СКОРОСТЬ: 16\nЖМИ МЕНЯ БЛЯТЬ!"
+    speedBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 150)
+end)
+
+-- ТОГГЛ МЕНЮ (Insert)
+UIS.InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.Insert then
+        mainFrame.Visible = not mainFrame.Visible
+    end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+    sg:Destroy()
+end)
+
+-- ОСНОВНОЙ ЦИКЛ РАБОТЫ
+RunService.Heartbeat:Connect(function()
+    local char = LocalPlayer.Character
+    if not char or not char:FindFirstChild("Humanoid") or not char:FindFirstChild("HumanoidRootPart") then return end
+    
+    local hum = char.Humanoid
+    local root = char.HumanoidRootPart
+    
+    -- БЕСКОНЕЧНАЯ СКОРОСТЬ + ПРЫЖОК
+    hum.WalkSpeed = speed
+    hum.JumpPower = speed * 1.2
+    
+    -- NOCLIP
+    if states.Noclip then
+        for _, part in pairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+    end
+    
+    -- FLY
+    if states.Fly then
+        local moveVec = Vector3.new()
+        if UIS:IsKeyDown(Enum.KeyCode.W) then moveVec = moveVec + Camera.CFrame.LookVector end
+        if UIS:IsKeyDown(Enum.KeyCode.S) then moveVec = moveVec - Camera.CFrame.LookVector end
+        if UIS:IsKeyDown(Enum.KeyCode.A) then moveVec = moveVec - Camera.CFrame.RightVector end
+        if UIS:IsKeyDown(Enum.KeyCode.D) then moveVec = moveVec + Camera.CFrame.RightVector end
+        if UIS:IsKeyDown(Enum.KeyCode.Space) then moveVec = moveVec + Vector3.new(0,1,0) end
+        if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then moveVec = moveVec - Vector3.new(0,1,0) end
+        
+        local flySpd = UIS:IsKeyDown(Enum.KeyCode.LeftShift) and (speed * 2) or speed
+        root.Velocity = moveVec * flySpd
+    end
+    
+    -- INFINITE JUMP
+    if states.InfJump then
+        if UIS:IsKeyDown(Enum.KeyCode.Space) then
+            hum:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+end)
+
+-- РЕСПАВН
+LocalPlayer.CharacterAdded:Connect(function(char)
+    char:WaitForChild("Humanoid")
+    char.Humanoid.WalkSpeed = speed
+    char.Humanoid.JumpPower = speed * 1.2
+end)
+
+print("🚀 BHVG ТОПОВЫЙ HUB v7 ЗАГРУЖЕН! ЖМИ INSERT! 🔥")
+game.StarterGui:SetCore("SendNotification", {
+    Title = "Bhvg TOP HUB";
+    Text = "ТОПОВЫЙ СКРИПТ ЗАГРУЖЕН! Insert = Меню";
+    Duration = 7
+})
